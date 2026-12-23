@@ -1,6 +1,6 @@
 /**
  * Bellek içi Firestore REST taklidi: liste, batchGet ve ön koşullu commit. Birim ve uçtan uca testler kullanır.
- * Gerçek izin kurallarını denemez; kuralların testi halisaha deposundaki Firebase emülatöründe durur.
+ * Gerçek izin kurallarını denemez; onu tests/emu Firebase emülatöründe dener.
  */
 export function sahteFirestore() {
   const belgeler = new Map();

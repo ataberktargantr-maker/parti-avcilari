@@ -32,7 +32,14 @@ export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [cevrimdisi()],
   build: { target: 'es2022', chunkSizeWarningLimit: 700 },
-  // Uçtan uca testlerde gerçek Google girişi yerine sahte giriş kullanılır.
-  resolve: mode === 'test' ? { alias: [{ find: './giris.js', replacement: yol('./e2e/sahte-giris.js') }] } : {},
+  // test: gerçek Google girişi yerine sahte giriş. emu: gerçek giriş kodu, Firebase emülatörünün projesi.
+  resolve: {
+    alias:
+      mode === 'test'
+        ? [{ find: './giris.js', replacement: yol('./e2e/sahte-giris.js') }]
+        : mode === 'emu'
+          ? [{ find: './ayar-firebase.js', replacement: yol('./e2e-emu/ayar-emu.js') }]
+          : [],
+  },
   test: { include: ['tests/**/*.test.js'], environment: 'node' },
 }));

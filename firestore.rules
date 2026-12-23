@@ -1,0 +1,17 @@
+rules_version = '2';
+// Parti Avcıları'nın Firestore izin kuralları. Tek kaynak bu dosyadır.
+// Firebase konsolunda: Firestore Database → Kurallar → bu dosyanın tamamı → Yayınla.
+// Her parti ve ayarlar ayrı belge: users/{hesap}/parti/{kimlik}. Yalnız hesabın sahibi okur ve yazar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/parti/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && id.matches("^[a-z0-9]{1,24}$")
+        && request.resource.data.keys().hasOnly(["upd", "data"])
+        && request.resource.data.upd is int
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 900000;
+    }
+  }
+}

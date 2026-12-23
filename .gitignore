@@ -1,7 +1,9 @@
 node_modules/
 dist/
 dist-test/
-playwright-report/
+dist-emu/
+playwright-report*/
+*-debug.log
 test-results/
 *.local
 # Yedekler kişisel veri taşır, depoya girmez

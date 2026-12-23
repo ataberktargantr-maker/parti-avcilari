@@ -1,5 +1,6 @@
 # Test, derleme ve yayın. Organizatör hiçbir şey kurmaz; her şey burada çalışır.
-#  - Her pull request: lint, birim testleri, derleme, 360 px uçtan uca testler.
+#  - Her pull request: lint, birim testleri, derleme, 360 px uçtan uca testler;
+#    ayrı işte Firebase emülatörüyle izin kuralı ve iki tarayıcı arasında eşitleme.
 #  - main'e birleşince: aynı derleme GitHub Pages'te yayınlanır.
 name: Test ve yayın
 
@@ -50,9 +51,45 @@ jobs:
         with:
           path: dist
 
+  esitleme:
+    name: Eşitleme (Firebase emülatörü)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Emülatör önbelleği
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-15.30.2
+      - name: Bağımlılıklar
+        run: npm ci
+      - name: Playwright tarayıcısı
+        run: npx playwright install --with-deps chromium
+      - name: İzin kuralı, çakışma ve iki tarayıcı testleri
+        run: npm run emu
+      - name: Test raporu (hata olursa)
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report-emu
+          path: |
+            playwright-report-emu/
+            test-results/
+            *-debug.log
+          retention-days: 7
+
   deploy:
     name: GitHub Pages'e yayın
-    needs: test
+    needs: [test, esitleme]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
