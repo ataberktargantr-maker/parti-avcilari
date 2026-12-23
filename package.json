@@ -9,9 +9,11 @@
     "build": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "eslint .",
-    "format": "prettier --write src tests e2e",
+    "format": "prettier --write src tests e2e e2e-emu",
     "test": "vitest run",
     "e2e": "vite build --mode test --outDir dist-test && playwright test",
+    "emu": "vite build --mode emu --outDir dist-emu && npx -y firebase-tools@15.30.2 emulators:exec --only auth,firestore --project demo-parti-avcilari \"npm run emu:test\"",
+    "emu:test": "vitest run -c vitest.emu.config.js && playwright test -c playwright.emu.config.js",
     "check": "npm run lint && npm test && npm run build"
   },
   "engines": {

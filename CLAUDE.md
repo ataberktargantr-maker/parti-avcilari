@@ -1,7 +1,7 @@
 # Parti Avcıları – proje notları
 
 ## Bu proje ne?
-Parti düzenleyen tek kişinin (organizatör) telefonunda kullandığı PWA. Misafirler uygulamaya girmez; mesajlar WhatsApp'tan gider, cevapları organizatör işler (yapıştırarak ya da dokunarak). Uygulamanın tek amacı bu işi kısaltmak. Kardeş proje: Predators · Organizatör (`ataberksertbastr-tr34/halisaha`).
+Parti düzenleyen tek kişinin (organizatör) telefonunda kullandığı PWA. Misafirler uygulamaya girmez; mesajlar WhatsApp'tan gider, cevapları organizatör işler (yapıştırarak ya da dokunarak). Uygulamanın tek amacı bu işi kısaltmak. Kardeş proje: Predators · Organizatör (`ataberksertbastr-tr34/halisaha`); Firebase projesi, izin kuralı ve yayın adresi ortak değildir.
 
 ## Değişmez kurallar
 - Arayüz Türkçe. Türkçe karakter, büyük/küçük harf ve sıralama doğru olmalı (`toLocaleLowerCase('tr')`, `localeCompare(…, 'tr')`).
@@ -37,17 +37,18 @@ Kısa alan adları: davetli `st` yes/maybe/no/none, `plus` yanındaki, `at` ceva
 - Her parti ve ayarlar ayrı belge: `users/{uid}/parti/{kimlik}`, alanlar `upd` (tam sayı) ve `data` (JSON metni).
 - Kimlikli diziler öğe öğe birleşir. Yeni bir dizi eklenirse öğelerinde `id` olmalı. Hediye çekilişi (`draw`) bölünmeden birleşir.
 - Yeni alan eklenince `tests/birlestir.test.js`'e bakılır, gerekiyorsa test eklenir.
-- İzin kurallarının tek kaynağı `halisaha` deposundaki `firestore.rules`'dur (aynı Firebase projesi). Buraya kopyalanmaz; değişiklik oraya ayrı PR ile gider ve organizatör konsolda yayınlar.
-- Aynı alan adında Predators da çalışır: `localStorage` anahtarları `pa`, önbellek adları `pa-` ile başlar; başka anahtara ve önbelleğe dokunulmaz.
+- İzin kurallarının tek kaynağı bu depodaki `firestore.rules`'dur (Parti Avcıları'nın kendi Firebase projesi). Değişince `tests/emu/kural.emu.js` güncellenir ve organizatör dosyayı konsolda yayınlar.
+- Aynı alan adında başka uygulamalar da olabilir: `localStorage` anahtarları `pa`, önbellek adları `pa-` ile başlar; başka anahtara ve önbelleğe dokunulmaz.
 - `firebase` sürümü sabittir: `giris.js` iki iç alan kullanır. Yükseltilirse giriş yeniden denenir.
 
 ## Testler
 - `npm run check`: lint, birim testleri, derleme. `npm run e2e`: 360 px uçtan uca (Google girişi sahte, Firestore bellek içi taklit). Kurulu tarayıcı için `PW_CHROMIUM=/yol/chrome`.
-- Taklit, izin kurallarını ve gerçek Google girişini denemez.
+- `npm run emu`: Firebase emülatörüyle izin kuralı, çakışan yazma ve iki tarayıcı arasında eşitleme (`tests/emu`, `e2e-emu`). Uygulamanın istekleri emülatöre yönlendirilir; Java 21 ister.
+- Gerçek Google girişini hiçbir test denemez; telefonda denenir.
 - Konsola hata düşerse uçtan uca test başarısız olur.
 
 ## Çalışma şekli
 - Organizatörle Türkçe ve kısa konuş, teknik ayrıntıyı sorulmadıkça anlatma.
 - Küçük kararlarda durma: makul varsayımı yap, PR açıklamasında yaz. Görünümü, veriyi ya da masraf hesabını değiştiren kararlarda önce sor.
 - Her iş ayrı dal ve tek PR. PR açıklaması Türkçe: ne değişti, nasıl denendi, organizatörün yapacağı adımlar.
-- PR'dan önce `npm run check` ve `npm run e2e` geçmeli. Görünümü değiştiren işte 360 px ekran görüntüsüne bakılır (açık ve koyu tema).
+- PR'dan önce `npm run check` ve `npm run e2e`, eşitlemeye ya da girişe dokunan işte `npm run emu` da geçmeli. Görünümü değiştiren işte 360 px ekran görüntüsüne bakılır (açık ve koyu tema).

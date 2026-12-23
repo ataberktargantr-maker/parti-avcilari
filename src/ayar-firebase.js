@@ -1,7 +1,7 @@
 /*
  * Firebase web yapılandırması. Gizli değildir: apiKey bir şifre değil, projenin herkese açık kimliğidir.
- * Veriyi Firestore izin kuralları korur (README → "Eşitleme kurulumu"): herkes yalnız kendi kayıtlarını okur ve yazar.
- * Proje Predators · Organizatör ile ortaktır; kayıtlar ayrı durur (users/{uid}/parti/…).
+ * Veriyi Firestore izin kuralları korur (firestore.rules): herkes yalnız kendi kayıtlarını okur ve yazar.
+ * Aşağıdaki değerler hâlâ Predators'ın projesinindir; Parti Avcıları'nın kendi projesi kurulunca değişecek (README → "Eşitleme kurulumu").
  */
 const FIREBASE = {
   apiKey: 'AIzaSyBJ0Q5klZvC6qlhjc0Hs8FtL120Ufoq5fU',

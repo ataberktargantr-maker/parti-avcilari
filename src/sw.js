@@ -13,7 +13,7 @@ self.addEventListener('install', (e) =>
       .then(() => self.skipWaiting()),
   ),
 );
-/* Aynı adreste Predators da var: yalnız kendi önbellekleri silinir. */
+/* Aynı alan adında başka uygulamalar da olabilir: yalnız kendi önbellekleri silinir. */
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     caches

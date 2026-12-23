@@ -24,34 +24,17 @@ Kayıtlar telefonda durur. Ayarlar'dan giriş yapılırsa telefon ve bilgisayar 
 
 ## Eşitleme kurulumu (bir kez)
 
-Predators · Organizatör'ün Firebase projesi (`halisaha-684bc`) ortak kullanılır; parti kayıtları ayrı durur: `users/{hesap}/parti/…`.
-Predators'ta Google girişi çalışıyorsa o projede giriş yöntemi zaten açıktır. Eksik olan iki şey: yayın adresi ve izin kuralı.
+Parti Avcıları'nın kendi Firebase projesi vardır; başka uygulamayla ortak değildir. Ücretsiz katman (Spark) yeter.
+Hepsi [Firebase konsolunda](https://console.firebase.google.com) yapılır:
 
-**Yayın adresi:** Firebase konsolu → Authentication → Settings → **Authorized domains** → **Add domain** → `ataberktargantr-maker.github.io`.
-Eklenmeden Google penceresi açılmaz.
+1. **Create a project** → ad: `parti-avcilari` → Google Analytics kapalı.
+2. **Authentication** → Get started → Sign-in method: **Google** ve **Email/Password** açılır.
+3. **Authentication** → Settings → **Authorized domains** → Add domain → `ataberktargantr-maker.github.io`.
+4. **Firestore Database** → Create database → konum `eur3 (Europe)` → **production mode**. Konum sonradan değişmez.
+5. **Firestore Database** → Rules → [`firestore.rules`](firestore.rules) dosyasının tamamı yapıştırılır → **Publish**.
+6. **Project settings** → Your apps → Web (`</>`) → uygulama kaydedilir. Çıkan `firebaseConfig` değerleri `src/ayar-firebase.js`'e yazılır; gizli değildir.
 
-**İzin kuralı:** aşağıda.
-
-Bir Firebase projesinin tek bir kural dosyası olur. Asıl dosya `halisaha` deposundaki `firestore.rules`'dur; buraya kopyası konmaz.
-Oraya, `match /pub/{id}` bloğundan önce şu blok eklenir:
-
-```
-// Parti Avcıları: her parti ve ayarlar ayrı belge. Yalnız hesabın sahibi okur ve yazar.
-match /users/{uid}/parti/{id} {
-  allow read, delete: if request.auth != null && request.auth.uid == uid;
-  allow create, update: if request.auth != null && request.auth.uid == uid
-    && id.matches("^[a-z0-9]{1,24}$")
-    && request.resource.data.keys().hasOnly(["upd", "data"])
-    && request.resource.data.upd is int
-    && request.resource.data.data is string
-    && request.resource.data.data.size() <= 900000;
-}
-```
-
-Sonra Firebase konsolu → Firestore Database → **Kurallar** → dosyanın **tamamını** yapıştır → **Yayınla**.
-Yalnız bu bloğu yapıştırırsan Predators'ın eşitlemesi durur.
-
-Kural eklenmeden giriş yapılırsa uygulama "Firebase izin vermedi" der; kayıtlar cihazda kalır, kural yayınlanınca **Şimdi eşitle** yeter.
+Kural yayınlanmadan giriş yapılırsa uygulama "Firebase izin vermedi" der; kayıtlar cihazda kalır, kural yayınlanınca **Şimdi eşitle** yeter.
 
 ## Geliştirme
 
@@ -61,6 +44,7 @@ npm run dev      # yerel sunucu
 npm run check    # lint + birim testleri + derleme
 npx playwright install chromium
 npm run e2e      # 360 px uçtan uca testler
+npm run emu      # izin kuralı ve iki tarayıcıyla eşitleme, Firebase emülatörü (Java 21 ister)
 ```
 
 `main`'e birleşen her değişiklik testlerden geçerse GitHub Pages'te yayınlanır (`.github/workflows/ci.yml`).

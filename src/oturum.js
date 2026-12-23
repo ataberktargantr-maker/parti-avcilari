@@ -59,6 +59,15 @@ const yenile = () => {
   if (e) e.innerHTML = icerik();
   $('#top')?.classList.toggle('uyari', durum.k === 'oturum' || durum.k === 'kural');
 };
+/* Google düğmesi hazır olunca yalnız kendisi yenilenir: e-posta formunda yazılanlar silinmesin. */
+const googleDugme = () => {
+  const d = google_ === 'hazir';
+  return `<button class="b p" data-a="googleGir" ${d ? '' : 'disabled'}>${d ? 'Google ile gir' : google_ === 'yukleniyor' ? 'Google hazırlanıyor…' : "Google'a bağlanılamadı"}</button>${google_ === 'hata' ? '<button class="b" data-a="googleTekrar">Yeniden dene</button>' : ''}`;
+};
+const googleYenile = () => {
+  const e = $('#gg');
+  if (e) e.innerHTML = googleDugme();
+};
 const DURUM = {
   calisiyor: () => 'Eşitleniyor…',
   tamam: () => `Eşitlendi, ${new Date(durum.son).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`,
@@ -70,9 +79,8 @@ const DURUM = {
 function icerik() {
   if (kisi_)
     return `<h3>Eşitleme</h3><p>${esc(kisi_.email || kisi_.ad)}</p><p class="mute" role="status">${esc(DURUM[durum.k]())}</p><div class="act" style="margin-top:12px"><button class="b" data-a="esSimdi" ${durum.k === 'calisiyor' ? 'disabled' : ''}>Şimdi eşitle</button><button class="b" data-a="cikisSor">Çıkış yap</button></div>`;
-  const d = google_ === 'hazir';
-  return `<h3>Telefon ve bilgisayar arasında eşitle</h3><p class="mute">Giriş yapmazsan kayıtlar yalnız bu cihazda durur.</p><div class="act" style="margin-top:12px"><button class="b p" data-a="googleGir" ${d ? '' : 'disabled'}>${d ? 'Google ile gir' : google_ === 'yukleniyor' ? 'Google hazırlanıyor…' : "Google'a bağlanılamadı"}</button>${google_ === 'hata' ? '<button class="b" data-a="googleTekrar">Yeniden dene</button>' : ''}</div>
-  <details><summary>E-posta ve şifreyle gir</summary><form data-f="eposta"><p class="mute">Predators'ta e-posta ve şifren varsa aynısıyla girebilirsin.</p>${f('E-posta', 'e', '', 'type="email" autocomplete="email" required')}${f('Şifre', 's', '', 'type="password" autocomplete="current-password" minlength="6" required')}<div class="act"><button type="button" class="b" data-a="hesapAc">Hesap aç</button><button class="b p">Gir</button></div><button type="button" class="b t s" data-a="sifreUnuttum">Şifremi unuttum</button></form></details>`;
+  return `<h3>Telefon ve bilgisayar arasında eşitle</h3><p class="mute">Giriş yapmazsan kayıtlar yalnız bu cihazda durur.</p><div class="act" id="gg" style="margin-top:12px">${googleDugme()}</div>
+  <details><summary>E-posta ve şifreyle gir</summary><form data-f="eposta">${f('E-posta', 'e', '', 'type="email" autocomplete="email" required')}${f('Şifre', 's', '', 'type="password" autocomplete="current-password" minlength="6" required')}<div class="act"><button type="button" class="b" data-a="hesapAc">Hesap aç</button><button class="b p">Gir</button></div><button type="button" class="b t s" data-a="sifreUnuttum">Şifremi unuttum</button></form></details>`;
 }
 function esitlemeBolumu() {
   if (!kisi_ && google_ !== 'hazir' && google_ !== 'yukleniyor') hazirla();
@@ -95,14 +103,15 @@ async function hazirla() {
   } catch {
     google_ = 'hata';
   }
-  if (!kisi_) yenile();
+  googleYenile();
 }
 function kullanici(u) {
   const once = kisi_?.uid;
   kisi_ = u;
   bayrak(!!u);
   if (!u) {
-    if (once) coz();
+    if (!once) return;
+    coz();
     return yenile();
   }
   if (once === u.uid) return yenile();
@@ -146,7 +155,7 @@ const oturumEylem = {
   },
   googleTekrar() {
     hazirla();
-    yenile();
+    googleYenile();
   },
   esSimdi() {
     esitle();
