@@ -1,15 +1,15 @@
 /*
  * Firebase web yapılandırması. Gizli değildir: apiKey bir şifre değil, projenin herkese açık kimliğidir.
  * Veriyi Firestore izin kuralları korur (firestore.rules): herkes yalnız kendi kayıtlarını okur ve yazar.
- * Aşağıdaki değerler hâlâ Predators'ın projesinindir; Parti Avcıları'nın kendi projesi kurulunca değişecek (README → "Eşitleme kurulumu").
+ * Parti Avcıları'nın kendi projesidir; başka uygulamayla ortak değildir (README → "Eşitleme kurulumu").
  */
 const FIREBASE = {
-  apiKey: 'AIzaSyBJ0Q5klZvC6qlhjc0Hs8FtL120Ufoq5fU',
-  authDomain: 'halisaha-684bc.firebaseapp.com',
-  projectId: 'halisaha-684bc',
-  storageBucket: 'halisaha-684bc.firebasestorage.app',
-  messagingSenderId: '87259258821',
-  appId: '1:87259258821:web:6479c3261ae0695133b5ac',
+  apiKey: 'AIzaSyCqXMjtrcTGZzp_nJ3SVRkeYdEk0sODdeI',
+  authDomain: 'parti-avcilari.firebaseapp.com',
+  projectId: 'parti-avcilari',
+  storageBucket: 'parti-avcilari.firebasestorage.app',
+  messagingSenderId: '322556412219',
+  appId: '1:322556412219:web:f9c14f9f2291fa711fb71e',
 };
 
 export { FIREBASE };
