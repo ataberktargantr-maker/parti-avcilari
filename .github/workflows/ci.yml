@@ -1,0 +1,69 @@
+# Test, derleme ve yayın. Organizatör hiçbir şey kurmaz; her şey burada çalışır.
+#  - Her pull request: lint, birim testleri, derleme, 360 px uçtan uca testler.
+#  - main'e birleşince: aynı derleme GitHub Pages'te yayınlanır.
+name: Test ve yayın
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test ve derleme
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Bağımlılıklar
+        run: npm ci
+      - name: Lint, birim testleri, derleme
+        run: npm run check
+      - name: Playwright tarayıcısı
+        run: npx playwright install --with-deps chromium
+      - name: Uçtan uca testler
+        run: npm run e2e
+      - name: Test raporu (hata olursa)
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+      - name: Pages paketi
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: GitHub Pages'e yayın
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

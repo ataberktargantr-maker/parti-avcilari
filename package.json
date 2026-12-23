@@ -1,0 +1,32 @@
+{
+  "name": "parti-avcilari",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Parti Avcıları: parti organizatörü, çevrimdışı çalışan PWA",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "lint": "eslint .",
+    "format": "prettier --write src tests e2e",
+    "test": "vitest run",
+    "e2e": "vite build --mode test --outDir dist-test && playwright test",
+    "check": "npm run lint && npm test && npm run build"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "firebase": "12.19.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.56.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "vite": "7.3.6",
+    "vitest": "4.0.18"
+  }
+}
